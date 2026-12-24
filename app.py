@@ -10,9 +10,13 @@ st.title("Control de Ventas")
 df = crear_ventas()
 
 # Filtro por producto
-productos = df["producto"].unique().to_list()
-seleccionados = st.multiselect("Filtrar producto", productos, default=productos)
+productos = sorted(df["producto"].unique().to_list())
+seleccionados = st.multiselect("Filtrar producto", productos, default=productos, key="filtro_producto")
 df = df.filter(pl.col("producto").is_in(seleccionados))
+
+if df.is_empty():
+    st.warning("Seleccioná al menos un producto")
+    st.stop()
 
 ## Numeritos de arriba
 total_vendido = df["total"].sum()
@@ -55,7 +59,6 @@ st.plotly_chart(fig2, use_container_width=True)
 st.subheader("Todas las ventas")
 
 df_mostrar = df.to_pandas()
-df_mostrar["precio"] = df_mostrar["precio"].apply(lambda x: f"$ {x:,}".replace(",","."))
+df_mostrar["precio"] = df_mostrar["precio"].apply(lambda x: f"$ {x:,}".replace(",", "."))
 df_mostrar["total"] = df_mostrar["total"].apply(lambda x: f"$ {x:,}".replace(",", "."))
 st.dataframe(df_mostrar, use_container_width=True)
-
